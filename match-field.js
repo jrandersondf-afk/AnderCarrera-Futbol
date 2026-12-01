@@ -15,6 +15,7 @@ const paletteGroups=[
 ["#e98c2f","#f4f4f4","Nova Iguaçu|Andraus|Decisão|Jaguar|Maricá|Caxias|Bragantino-PA|Santa Catarina|Capitão Poço"]
 ];
 const regional=Object.fromEntries(paletteGroups.flatMap(([a,b,names])=>names.split("|").map(n=>[n,[a,b]])));
+Object.assign(regional,{"Portuguesa-RJ":["#14814c","#c32a38"],"Madureira":["#72243d","#f0ce39"],"Jacuipense":["#84213e","#f4f4f4"],"Velo Clube":["#d72639","#14814c"],"Portuguesa-SP":["#d72639","#14814c"],"Paysandu":["#6dbde8","#f4f4f4"],"Caxias":["#792139","#f4f4f4"],"CSE":["#ef8e29","#17814c"],"Maricá":["#d92638","#f4f4f4"],"Sampaio Corrêa-RJ":["#f4ce32","#1b62c4"],"Galícia":["#2061b5","#f4f4f4"],"Brusque":["#e5c52d","#168448"],"Ferroviário-CE":["#d72639","#181a20"],"Santa Cruz":["#d72639","#181a20"]});
 function kit(id){const n=Number(id.slice(1));return (id[0]==="A"?A[n]:id[0]==="B"?B[n]:regional[club(id)?.name])||["#8796a8","#f5f5f5"];}
 const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const distance=(a,b)=>Math.hypot(...rgb(a).map((x,i)=>x-rgb(b)[i]));
