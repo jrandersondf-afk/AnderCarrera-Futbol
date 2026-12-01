@@ -1,5 +1,5 @@
 import {lineupRating} from "./squads.js?v=03";
-import {clubs,club,defaults} from "./database.js";
+import {clubs,club,defaults} from "./database.js?v=06";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function schedule(ids){const n=ids.length, arr=[...ids],out=[];for(let r=0;r<n-1;r++){let games=[];for(let i=0;i<n/2;i++){let h=arr[i],a=arr[n-1-i];if((r+i)%2)[h,a]=[a,h];games.push({h,a});}out.push(games);arr.splice(1,0,arr.pop());}return [...out,...out.map(r=>r.map(g=>({h:g.a,a:g.h})))];}
 export function newCareer(name,id){const fixtures={A:schedule(clubs.filter(c=>c.league==="A").map(c=>c.id)),B:schedule(clubs.filter(c=>c.league==="B").map(c=>c.id))};return {version:1,name,team:id,round:0,fixtures,results:[],tactics:{...defaults},fitness:Object.fromEntries(clubs.map(c=>[c.id,100])),morale:Object.fromEntries(clubs.map(c=>[c.id,70])),match:null};}
