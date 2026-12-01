@@ -1,6 +1,7 @@
+import {recordInjuries} from "./match-roster.js?v=09";
 import {STATE_CUPS,stateCup,cupFor,regionalClubs} from "./regional-data.js";
 import {clubs,club,label} from "./database.js?v=06";
-import {startMatch,step,nextGame as nationalNext,finishRound as nationalFinish} from "./engine.js?v=081";
+import {startMatch,step,nextGame as nationalNext,finishRound as nationalFinish} from "./engine.js?v=09";
 export const STATE_DAYS=[7,10,14,17,21,24,31,38,45,52,59,66,73,80];
 export const formatDay=day=>new Date(Date.UTC(2026,0,day)).toLocaleDateString("pt-BR",{timeZone:"UTC"});
 export const nationalDay=round=>28+7*round;
@@ -36,6 +37,6 @@ function batch(s,tick,played=null,history=false){for(const d of STATE_CUPS){cons
 export function ensureRegional(s){if(s.regional)return false;s.regional={version:1,tick:0,cups:Object.fromEntries(STATE_CUPS.map(d=>[d.id,makeCup(d)])),historical:0};for(const c of regionalClubs){s.fitness[c.id]??=100;s.morale[c.id]??=70;}const cutoff=s.match?nationalDay(s.round):s.round>0?nationalDay(s.round-1):0;if(cutoff){const shadow={...s,fitness:{...s.fitness},morale:{...s.morale}};while(shadow.regional.tick<STATE_DAYS.length&&STATE_DAYS[shadow.regional.tick]<cutoff)batch(shadow,shadow.regional.tick,null,true);s.regional.historical=s.regional.tick;}return true;}
 export function nextCareerGame(s){ensureRegional(s);if(s.match)return {...s.match,day:s.match.day??nationalDay(s.round),comp:s.match.comp||null};const tick=s.regional.tick,day=STATE_DAYS[tick],nDay=s.round<38?nationalDay(s.round):Infinity;if(day!==undefined&&day<nDay){const d=cupFor(s.team),g=d&&s.regional.cups[d.id].games.find(g=>g.tick===tick&&(g.h===s.team||g.a===s.team));return g||{idle:true,day,tick};}const g=nationalNext(s);return g?{...g,day:nDay,comp:null}:null;}
 export function advanceIdle(s){const g=nextCareerGame(s);if(!g?.idle||s.match)return false;batch(s,g.tick);return true;}
-export function finishCareerRound(s){if(!s.match?.finished)return;if(s.match.comp){prepareShootout(s,s.match);batch(s,s.match.tick,s.match);s.match=null;}else nationalFinish(s);}
+export function finishCareerRound(s){if(!s.match?.finished)return;if(s.match.comp){recordInjuries(s,s.match);prepareShootout(s,s.match);batch(s,s.match.tick,s.match);s.match=null;}else nationalFinish(s);}
 export function gameTitle(s,g){if(!g)return "Temporada encerrada";if(g.idle)return "Rodada dos estaduais";return g.comp?stateCup(g.comp).name+" · "+stageName(g.stage):label(club(s.team).league)+" · Rodada "+((g.round??s.round)+1);}
 export function careerCalendar(s){ensureRegional(s);const l=club(s.team).league;const national=s.fixtures[l].map((r,i)=>{const g=r.find(g=>g.h===s.team||g.a===s.team),res=s.results.find(x=>x.round===i&&x.h===g.h&&x.a===g.a);return {...g,...res,round:i,day:nationalDay(i),comp:null,done:!!res};});const d=cupFor(s.team),c=d&&s.regional.cups[d.id];const regional=c?c.games.filter(g=>g.h===s.team||g.a===s.team).map(g=>{const res=c.results.find(x=>x.uid===g.uid);return {...g,...res,done:!!res};}):[];return [...national,...regional].sort((a,b)=>a.day-b.day);}
